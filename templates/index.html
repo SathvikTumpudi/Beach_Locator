@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Beach Finder</title>
+    <style>
+    img {
+      width: 300px;
+      height: 200px;
+    }
+  
+    
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+
+    h1 {
+      color: #333;
+    }
+
+    ul.tab {
+      list-style-type: none;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    ul.tab li {
+      display: inline-block;
+    }
+
+    ul.tab li a {
+      display: block;
+      padding: 8px 15px;
+      background-color: #f2f2f2;
+      color: #333;
+      text-decoration: none;
+      border: 1px solid #ccc;
+      cursor: pointer;
+    }
+
+    ul.tab li a:hover {
+      background-color: #ddd;
+    }
+
+    ul.tab li a.active {
+      background-color: #4CAF50;
+      color: white;
+    }
+
+    .tab-content {
+      display: none;
+      padding: 20px;
+      border: 1px solid #ccc;
+      background-color: #f9f9f9;
+    }
+  </style>
+</head>
+<body>
+  <h1>Welcome to Beach Finder!</h1>
+  <ul class="tab">
+    <li><a href="#" class="tablinks" onclick="openTab(event, 'beach-tab')">Find Beaches</a></li>
+    <li><a href="#" class="tablinks" onclick="openTab(event, 'activity-tab')">Add Activities</a></li>
+    <li><a href="#" class="tablinks" onclick="openTab(event, 'weather-tab')">Current Weather</a></li>
+  </ul>
+
+  <div id="beach-tab" class="tab-content">
+    <form id="address-form">
+      <label for="address-input">Enter your address:</label>
+      <input type="text" id="address-input" name="address" placeholder="E.g., 123 Main Street, City, Country" required>
+      <button type="submit">Find Beaches</button>
+    </form>
+
+    <h2>Beach List:</h2>
+    <ul id="beach-list"></ul>
+  </div>
+
+  <div id="activity-tab" class="tab-content">
+    <form id="activity-form">
+      <label for="activity-name-input">Activity Name:</label>
+      <input type="text" id="activity-name-input" name="activity-name" placeholder="Enter activity name" required>
+      <label for="activity-time-input">Activity Time:</label>
+      <input type="text" id="activity-time-input" name="activity-time" placeholder="Enter activity time" required>
+      <button type="submit">Add Activity</button>
+    </form>
+
+    <h2>Activity Schedule:</h2>
+    <ul id="activity-schedule"></ul>
+  </div>
+
+  <div id="weather-tab" class="tab-content">
+    <form id="weather-form">
+      <label for="location-input">Enter location:</label>
+      <input type="text" id="location-input" name="location" placeholder="E.g., New York" required>
+      <button type="submit">Get Weather</button>
+    </form>
+
+    <h2>Current Weather:</h2>
+     <img id="weather-image" src="" alt="Weather Image">
+  </div>
+
+  <script>
+    // Open the specified tab content and mark the tab link as active
+    function openTab(event, tabName) {
+      var i, tabContent, tabLinks;
+      tabContent = document.getElementsByClassName("tab-content");
+      for (i = 0; i < tabContent.length; i++) {
+        tabContent[i].style.display = "none";
+      }
+      tabLinks = document.getElementsByClassName("tablinks");
+      for (i = 0; i < tabLinks.length; i++) {
+        tabLinks[i].className = tabLinks[i].className.replace(" active", "");
+      }
+      document.getElementById(tabName).style.display = "block";
+      event.currentTarget.className += " active";
+    }
+
+    // Handle form submission for finding beaches
+    document.getElementById("address-form").addEventListener("submit", function(event) {
+      event.preventDefault();
+      var address = document.getElementById("address-input").value;
+      fetch("/api", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ "address": address })
+      })
+      .then(function(response) {
+        return response.json();
+      })
+      .then(function(data) {
+        var beachList = document.getElementById("beach-list");
+        beachList.innerHTML = "";
+        data.beaches.forEach(function(beach) {
+          var listItem = document.createElement("li");
+          var image = document.createElement("img");
+          image.src = beach.image;
+          image.alt = "Beach Image";
+          listItem.appendChild(image);
+          var details = document.createElement("p");
+details.innerHTML = beach.details.replaceAll('[[linebr]]', '<br>');
+listItem.appendChild(details);
+          beachList.appendChild(listItem);
+        });
+      })
+      .catch(function(error) {
+        console.error("Error:", error);
+      });
+    });
+
+    // Handle form submission for adding activities
+    document.getElementById("activity-form").addEventListener("submit", function(event) {
+      event.preventDefault();
+      var activityName = document.getElementById("activity-name-input").value;
+      var activityTime = document.getElementById("activity-time-input").value;
+      var listItem = document.createElement("li");
+      listItem.textContent = activityName + " - " + activityTime;
+      var activitySchedule = document.getElementById("activity-schedule");
+      activitySchedule.appendChild(listItem);
+      document.getElementById("activity-name-input").value = "";
+      document.getElementById("activity-time-input").value = "";
+    });
+
+    // Handle form submission for getting weather
+     // Handle form submission for getting weather
+    document.getElementById("weather-form").addEventListener("submit", function(event) {
+      event.preventDefault();
+      var location = document.getElementById("location-input").value;
+      var weatherImages = [
+        "https://kubrick.htvapps.com/vidthumb/3cdcc673-ef5e-43bd-b2fc-987e1931ec45/3cdcc673-ef5e-43bd-b2fc-987e1931ec45_image.jpg?crop=1xw:1.0xh;center,top&resize=1200:*",
+        "https://kubrick.htvapps.com/vidthumb/9e9d96c2-5c71-4376-a1ba-b634886d93fc/9e9d96c2-5c71-4376-a1ba-b634886d93fc_image.jpg?crop=1xw:1.0xh;center,top&resize=1200:*",
+        "https://kubrick.htvapps.com/vidthumb/1792b8e3-cba6-4ef1-807e-688cd44308b4/1792b8e3-cba6-4ef1-807e-688cd44308b4_image.jpg?crop=1xw:1.0xh;center,top&resize=1200:*",
+        "https://th.bing.com/th/id/OIP.17ct5jZKvnslqlGRbUrJ2wHaEK?pid=ImgDet&w=1200&h=675&rs=1&adlt=strict:*",
+        // Add more image URLs here
+      ];
+      var randomIndex = Math.floor(Math.random() * weatherImages.length);
+      var imageUrl = weatherImages[randomIndex];
+      document.getElementById("weather-image").src = imageUrl;
+    });
+  </script>
+</body>
+</html>
+ 
